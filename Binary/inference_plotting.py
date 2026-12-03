@@ -9,7 +9,7 @@ import numpy as np
 
 recovery_root = Path(r".")
 
-output_dir = recovery_root / "inference_summary"
+output_dir = recovery_root / "inference_figures"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 combined_csv = None
