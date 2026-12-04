@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sim_g_dists = ("halfnormal", "exponential")
+g_dists = ("halfnormal", "exponential")
 data = ("smnp", "mnp")
 sample_sizes = (300, 500, 1000, 1500)
 
@@ -328,10 +328,10 @@ def table_b6_to_latex(df):
     return "\n".join(lines)
 
 
-def load_simulation_cells(sim_root, sample_sizes, arm, run_name):
+def load_simulation_cells(sim_root, g_dists, sample_sizes, arm, run_name):
     cells = []
 
-    for g in sim_g_dists:
+    for g in g_dists:
         G = "Half-normal" if g == "halfnormal" else "Exponential"
 
         for N in sample_sizes:
@@ -383,11 +383,12 @@ def main():
     ap.add_argument("--run-name", type=str, default='smnp_multinomial', help=("intermediate folder"))
     ap.add_argument("--arm", type=str, default="unconstrained", help="Simulation result-folder suffix.")
     ap.add_argument("--sample-sizes", nargs="+", type=int, default=list(sample_sizes))
+    ap.add_argument("--g-dists", nargs="+", choices=["halfnormal", "exponential"], default=list(g_dists))
     ap.add_argument("--out-dir", type=str, default="predictive_tables")
 
     args = ap.parse_args()
-    sim_cells = load_simulation_cells(sim_root=args.sim_root, sample_sizes=args.sample_sizes, arm=args.arm,
-                                      run_name=args.run_name)
+    sim_cells = load_simulation_cells(sim_root=args.sim_root, g_dists=args.g_dists, sample_sizes=args.sample_sizes,
+                                      arm=args.arm, run_name=args.run_name)
 
     table4 = build_table4(sim_cells)
     table_b5 = build_table_b5(sim_cells)

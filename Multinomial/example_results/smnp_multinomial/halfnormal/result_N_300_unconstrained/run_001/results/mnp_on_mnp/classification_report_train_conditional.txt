@@ -1,0 +1,10 @@
+               precision    recall  f1-score   support
+
+Alternative 1       0.71      0.46      0.56        26
+Alternative 2       0.44      0.17      0.24        24
+Alternative 3       0.67      0.75      0.71        57
+Alternative 4       0.74      0.86      0.80       103
+
+     accuracy                           0.70       210
+    macro avg       0.64      0.56      0.58       210
+ weighted avg       0.68      0.70      0.68       210

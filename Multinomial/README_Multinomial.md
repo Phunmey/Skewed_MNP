@@ -29,8 +29,8 @@ For this reduced example, because only one simulation cell and two MCMC chains a
 with --expected-chains 2 as follows
 
 ```bash
-python .\postprocess_smnp_recovery.py 
-  --cell-dir .\example_results\smnp_multinomial\halfnormal\result_N_300_unconstrained\ 
+python postprocess_smnp_recovery.py 
+  --cell-dir ./example_results/smnp_multinomial/halfnormal/result_N_300_unconstrained/ 
   --N 300 --g-dist halfnormal --expected-chains 2
 ```
 and the result is written to 
@@ -38,6 +38,25 @@ and the result is written to
 ```text
 ./example_results/smnp_multinomial/halfnormal/result_N_300_unconstrained/postprocess_recovery/
 ```
+To extract results for the single simulation cell, run
+
+```bash
+python extract_recovery_tables.py 
+  --component-path "./example_results/smnp_multinomial/halfnormal/
+  result_N_300_unconstrained/postprocess_recovery" 
+  --component-name recovery_component_summary.csv 
+```
+
+for parameter recovery and
+
+```bash
+python extract_predictive_tables.py  
+  --sim-root "./example_results/" 
+  --g-dists halfnormal 
+  --sample-sizes 300
+```
+
+for predictive-performance tables.
 
 ## 2. Reproducing the multinomial simulation study
 
@@ -111,7 +130,8 @@ To extract the recovery result tables (Tables 1-3, B1,B2,B4,B7), we run the scri
 python extract_recovery_tables.py --component-path "./results/"
 ```
 
-while ``extract_predictive_tables.py`` is used to extract the predictive-performance tables (Tables 4, B5,B6) implemented as
+which takes ``recovery_component_summary_all.csv`` as input, while ``extract_predictive_tables.py`` which takes per-cell ``aggregate/all-replicates.csv`` as input,
+is used to extract the predictive-performance tables (Tables 4, B5,B6) implemented as
 
 ```bash
 python extract_predictive_tables.py  --sim-root "./results/"
@@ -303,9 +323,3 @@ Creates the predictive Tables 4, B5, and B6.
 ### `extract_realdata_tables.py`
 Creates the real data Tables 6, B8, and B9.
 
-
-## Software requirements
-
-The analyses were implemented in Python. The main package versions used for the manuscript are listed in `requirements.txt`. Install them with:
-
-`pip install -r requirements.txt`

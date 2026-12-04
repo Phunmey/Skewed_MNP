@@ -1,0 +1,10 @@
+Total computation time: 5.7 seconds
+Number of chains: 2
+CPU cores used: 2
+Available CPU cores: 8
+Samples per chain: 200
+Burn-in per chain: 200
+Thin: 1
+Skewing distribution g_dist: halfnormal
+Constrain skewness: False
+Data type: Simulated (explicitly set)

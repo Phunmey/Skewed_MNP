@@ -1,11 +1,20 @@
+import argparse
 import os
 import re
 import numpy as np
 import pandas as pd
 
 
-component_file = os.path.join(".", "recovery_all_cells", "recovery_component_summary_all.csv")
-output_dir = "recovery_tables"
+parser = argparse.ArgumentParser(description="Generate parameter-recovery tables.")
+parser.add_argument("--component-path", type=str, required=True, help="Path to recovery_component_summary_all.csv")
+parser.add_argument("--component-name", type=str, default="recovery_component_summary_all.csv", help="Name of the recovery component summary CSV.")
+parser.add_argument("--out-dir", type=str, default="recovery_tables", help="Extracted tables directory.")
+
+args = parser.parse_args()
+
+component_file = os.path.join(args.component_path, args.component_name)
+output_dir = args.out_dir
+
 os.makedirs(output_dir, exist_ok=True)
 
 component = pd.read_csv(component_file)
@@ -16,6 +25,7 @@ if missing:
     raise ValueError("The component summary is missing required columns: " + ", ".join(sorted(missing)))
 
 # calculate the empirical standard error
+
 R = component["n_replicates"].astype(float)
 variance_term = (R / (R - 1.0) * (component["mc_rmse"] ** 2 - component["mc_bias"] ** 2))
 component["empirical_se"] = np.sqrt(np.maximum(variance_term, 0.0))
