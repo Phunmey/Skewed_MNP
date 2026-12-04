@@ -3,72 +3,61 @@ output:
   pdf_document: default
   html_document: default
 ---
-# SMNP Code Guide
 
-This repository contains the Python scripts used to implement the Skewed Multinomial Probit (SMNP) model. The files are organized so that the main sampler calls smaller scripts for each Gibbs sampling step.
 
-## Main model files
+# Skewed Multinomial Probit Model: Code and Reproducibility Guide
 
-### `smnp_implementation.py` 
-This is the main SMNP sampler class that brings together the Gibbs sampling steps and controls the overall model fitting process. The same class can also be used to fit the standard multinomial probit model by turning off the skewness component.
+This repository contains the code used for the binary and multinomial analyses reported in the manuscript.
 
-### `parameter_initialization.py`
-This defines the default prior settings and initializes the model parameters before Gibbs sampling begins.
+The code is separated into two folders:
 
-### `w_initialization.py`
-This creates initial values for the latent utility matrix `W`.
+```text
+Skewed_MNP/
+|-- Binary/
+|   `-- code for the binary-response simulation study
+|
+`-- Multinomial/
+    `-- code for the multinomial simulation study and real-data analysis
+```
 
-### `sample_w.py`
-This updates the latent utilities `W` during Gibbs sampling.
+Each folder has its own README with the commands, workflow, output files, and script descriptions needed to reproduce that part of the analysis.
 
-### `g_sampling.py`
-This updates the shared latent mixing variable `g_i` for each observation. The code supports the mixing distribution used in the model, such as half-normal or exponential.
 
-### `beta_sampling.py`
-This updates the regression coefficient matrix `beta`.
+## Quick start
 
-### `delta.py`
-This updates the skewness loading vector `delta`. The parameter controls how strongly the shared latent mixing variable affects the non-reference alternative.
+Clone the repository:
 
-### `psi_construction.py`
-This handles the covariance structure of the latent utilities. It updates the covariance-related parameters and reconstructs the full covariance matrix `Psi`.
+```bash
+git clone https://github.com/Phunmey/Skewed_MNP.git
+cd Skewed_MNP
+```
 
-### `truncated_normal.py`
-This contains the helper functions used for drawing from truncated normal distribution when sampling the latent utilities and latent mixing variables.
+To work with the binary analysis:
 
-### `sampling_gibbs.py`
-This runs the Gibbs sampler.
+```bash
+cd Binary
+```
 
-## Simulation files
+and follow `Binary/README_Binary.md`.
 
-### `data_generation.py`
-This generates simulated multinomial data from both the SMNP and standard MNP models.
+To work with the multinomial analysis:
 
-### `run_sim.py`
-This is the main script for running the multinomial simulation study.
+```bash
+cd Multinomial
+```
 
-### `replication_runner.py`
-This script runs repeated simulation experiments and also combines the results across replications.
+and follow `Multinomial/README_Multinomial.md`.
 
-## Diagnostics and prediction
+## Reproducibility
 
-### `smnp_with_diagnostics.py`
-This fits the model and connects the sampler with the diagnostic and prediction procedures. It is used by the replication code to run the model and collect the required output.
+The two folders are independent analysis workflows. Commands should be run from inside the relevant folder because the scripts import modules using local file names.
+The full simulation studies are computationally intensive. 
+The small examples in the folder-level READMEs are intended only to verify that the code executes successfully; 
+they are not the settings used for the reported Monte Carlo results.
 
-### `smnp_diagnostics.py`
-This computes posterior and predictive diagnostics.
+## Real-data application
 
-## Post-processing files
+The real-data application is contained in the `Multinomial` folder.
 
-### `postprocess_smnp_recovery.py`
-This script reads saved posterior draws after the simulation has finished. It summarizes parameter recovery for quantities such as beta, delta, Psi and the derived skewness measures. It also computes convergence summaries such as R-hat and effective sample size.
-
-### `run_all_postprocess.py`
-This runs `postprocess_smnp_recovery.py` across all simulation cells. It then combines the cell-level recovery summaries into consolidated output files.
-
-## Real data analysis
-
-### `run_real.py`
-This is the main script for the real-data analysis.It loads the processed real dataset and compares the SMNP and MNP models on the observed data.
-The repeated train-test analysis is used for predictive performance, while the full-data analysis is used for inference on the model parameters.
+The analysis code is provided in `Multinomial/run_real.py`. The patient-level MIMIC-IV-ED data are not redistributed in this repository because access is controlled by PhysioNet and requires credentialed access.
 
