@@ -31,6 +31,9 @@ Clone the repository:
 git clone https://github.com/Phunmey/Skewed_MNP.git
 cd Skewed_MNP
 ```
+## Software requirements
+The analyses were implemented in Python. The main package versions used for the manuscript are listed in ``requirements.txt.``
+Install them with ``pip install -r requirements.txt.``
 
 To work with the binary analysis:
 
