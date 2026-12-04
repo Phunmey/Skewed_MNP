@@ -23,12 +23,8 @@ link_types: probit, cloglog,
 number of replicates: 100 
 ```
 
-## 2. Software requirements
-The analyses were implemented in Python. The main package versions used for the manuscript are listed in ``requirements.txt.``
-Install them with ``pip install -r requirements.txt.``
 
-
-## 3. Quick Example
+## 2. Quick Example
 
 The following reduced run can be used to confirm that the binary workflow executes successfully.
 It is not intended to reproduce the reported simulation results.
@@ -39,7 +35,7 @@ python main_binary.py --experiment both --data-types probit --model-types skewed
 --chains 2 --cores 2 --output-root ./example_results
 ```
 
-## 4. Full binary simulation
+## 3. Full binary simulation
 
 The study is organized by combinations of ``2 data types x 2 model types x 2 link types = 8 cells``.
 One full simulation cell can be run using a command of the form:
@@ -53,13 +49,13 @@ python main_binary.py --experiment both --data-types cloglog --model-types skewe
 The remaining combinations can be run by changing the ``data-types, model-types, and link-types.``
 All the combinations must be run to reproduce the full study.
 
-## 5. Random seeds
+## 4. Random seeds
 
 The default base seed in ``main_binary.py`` is ``8927``. For replicate `r`, the code uses ``seed = base_seed + 1000 * r``.
 This allows the simulated datasets to be reproduced.
 
 
-## 6. Parameter Recovery experiment
+## 5. Parameter Recovery experiment
 The per-cell recovery workflow produces ``raw.csv`` and ``summary.csv`` files within each result folder. 
 After all simulation cells are completed, 
 
@@ -74,7 +70,7 @@ build_model_recovery(...) -> posterior summaries -> append results to raw.csv ->
 aggregate_recovery.py -> recovery_ALL_summary.csv
 ```
 
-## 7. Predictive experiment
+## 6. Predictive experiment
 The per-cell predictive workflow produces ``train_raw.tsv``, ``test_raw.tsv``, 
 ``train_summary.csv``, and ``test_summary.csv``. After all simulation cells are completed,
 
@@ -90,12 +86,12 @@ build_model_predictive(...) -> train and test metrics -> append results to {trai
 aggregate_predictive.py -> predictive_ALL_test_summary.csv
 ```
 
-## 8. Plotting
+## 7. Plotting
 Figure 1 is obtained by running ``result_plotting.py`` which loads the ``predictive_ALL_test_summary.csv`` results while,
 Figure 2 is obtained by running ``inference_plotting.py`` which loads the ``raw.csv`` files contained in the recovery sub-folders.
 
 
-## 9. Main scripts
+## 8. Main scripts
 
 ### `main_binary.py`
 
