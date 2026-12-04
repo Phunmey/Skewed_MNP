@@ -52,12 +52,14 @@ def _az_summary(idata, var_names=None, prob=0.95, kind="all", round_to=3):
 
 
 class SMNPDiagnostics:
-    def __init__(self, sampler, samples_list, y_true, X_test=None, y_test=None, default_var_names=None):
+    def __init__(self, sampler, samples_list, y_true, X_test=None, y_test=None, default_var_names=None,
+                 random_seed=42):
         self.sampler = sampler
         self.y_true = y_true
         self.X_test = X_test
         self.y_test = y_test
         self.n_chains = len(samples_list)
+        self.rng = np.random.default_rng(random_seed)
 
         if not samples_list:
             raise ValueError("No samples provided.")
@@ -326,9 +328,9 @@ class SMNPDiagnostics:
     def _draw_g_prior(self, n_obs, n_mc):
         g_dist = getattr(self.sampler, 'g_dist', 'halfnormal')
         if g_dist == 'halfnormal':
-            return np.abs(np.random.randn(n_mc, n_obs))
+            return np.abs(self.rng.standard_normal((n_mc, n_obs)))
         elif g_dist == 'exponential':
-            return np.random.exponential(scale=1.0, size=(n_mc, n_obs))
+            return self.rng.exponential(scale=1.0, size=(n_mc, n_obs))
         else:
             raise ValueError(f"Unknown g_dist '{g_dist}'.")
 
@@ -401,7 +403,7 @@ class SMNPDiagnostics:
         if prediction_mode == "conditional" and include_skewness:
             g_s = combined["g"][:, training_indices]
 
-        idx = np.random.choice(n_total, size=n_samples, replace=True)
+        idx = self.rng.choice(n_total, size=n_samples, replace=True)
 
         probs = np.zeros((n_samples, n_obs, self.sampler.J))
 
@@ -491,7 +493,7 @@ class SMNPDiagnostics:
             raise ValueError("mean_diff must be a 2D array with shape (n_obs, J_minus_1).")
         Psi = (self.sampler.Psi if Psi is None else np.asarray(Psi, dtype=float))
 
-        rng = np.random.default_rng() if rng is None else rng
+        rng = self.rng if rng is None else rng
         n_obs, j_minus_1 = mean_diff.shape
         if Psi.shape != (j_minus_1, j_minus_1):
             raise ValueError(f"Psi must have shape ({j_minus_1}, {j_minus_1}), but got {Psi.shape}.")

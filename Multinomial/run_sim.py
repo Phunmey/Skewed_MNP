@@ -11,7 +11,7 @@ import numpy as np
 from replication_runner import run_replication_study
 
 gdists = ["exponential", "halfnormal"]
-sample_size = [300, 500, 1000, 1500, 2000]
+sample_size = [300, 500, 1000, 1500]
 
 beta_true = np.array([-0.72, 0.5, -0.2, 1.4,
                       0.05, -0.4, 1.0, 0.3,

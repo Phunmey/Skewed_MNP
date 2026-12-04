@@ -192,7 +192,7 @@ def run_smnp_with_diagnostics(X_train, y_train, X_test, y_test, j, p, beta_true=
                               experiment_name="SMNP Experiment", is_simulated_data=None, output_dir="results",
                               include_skewness=True, n_cores=None, g_dist="halfnormal", constrain_skewness=False,
                               n_samples=20000, burn_in=10000, n_chains=4, thin=1,
-                              store_g=True):
+                              store_g=True, prediction_seed=42):
     """
     Complete workflow for SMNP modeling with parallel chain execution
     """
@@ -258,7 +258,7 @@ def run_smnp_with_diagnostics(X_train, y_train, X_test, y_test, j, p, beta_true=
         default_vars.append('gamma')
 
     diagnostics = SMNPDiagnostics(template_sampler, samples_list, y_train, X_test=X_test_used, y_test=y_test,
-                                  default_var_names=default_vars)
+                                  default_var_names=default_vars, random_seed=prediction_seed)
 
     print("\nPOSTERIOR SUMMARY:")
     summary = diagnostics.summarize()

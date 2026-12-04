@@ -28,7 +28,7 @@ def _sample_beta(self):
     mu_beta_hat = np.dot(V_beta_hat, b_beta)
 
     try:
-        self.beta_vec = np.random.multivariate_normal( mu_beta_hat, V_beta_hat)
+        self.beta_vec = np.random.multivariate_normal(mu_beta_hat, V_beta_hat)
     except np.linalg.LinAlgError:
         #use a cholesky fallback when the internal SVD fails
         V_beta_hat = 0.5 * (V_beta_hat + V_beta_hat.T)

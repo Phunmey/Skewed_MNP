@@ -294,6 +294,7 @@ def _summarize_scalar_draws(draws):
 
 
 def _stack_chain_draws(result, key):
+    """Return posterior draws with shape (chain, draw, ...)."""
     chains = result.get("samples_list")
     if not chains:
         raise RuntimeError("No posterior samples_list found in fitted result.")
@@ -308,6 +309,10 @@ def _stack_chain_draws(result, key):
 
 
 def _beta_draws_standardized_to_raw(beta_draws, X_mean, X_std):
+    """
+    Transform every posterior beta draw from the standardized-X scale back to the original covariate scale.
+    beta_draws has shape (chain, draw, J-1, p). We ensure only the continuous predictors are transformed.
+    """
     b_draws = np.asarray(beta_draws, dtype=float)
     X_mean = np.asarray(X_mean, dtype=float)
     X_std = np.asarray(X_std, dtype=float)
@@ -321,11 +326,17 @@ def _beta_draws_standardized_to_raw(beta_draws, X_mean, X_std):
 
 
 def save_full_data_inference_tables(result, X, feature_names, j, g_dist, output_dir, model_label):
+    """
+    Save posterior summaries from a full-data fit. These are inference summaries, not prediction metrics.
+    We report Beta on the original covariate scale. For SMNP, alpha, Sigma, lambda_j^2 and gamma_1j
+    are also summarized.
+    """
     os.makedirs(output_dir, exist_ok=True)
     _, _, X_mean, X_std = normalize_train_test(X, X)
     K = j - 1
 
-    beta_std = _stack_chain_draws(result, "beta")
+    # transform beta back
+    beta_std = _stack_chain_draws(result, "beta")  # (C, M, J-1, p)
     beta_raw = _beta_draws_standardized_to_raw(beta_std, X_mean, X_std)
 
     beta_rows = []
@@ -338,7 +349,8 @@ def save_full_data_inference_tables(result, X, feature_names, j, g_dist, output_
     beta_df = pd.DataFrame(beta_rows)
     beta_df.to_csv(os.path.join(output_dir, f"{model_label}_beta_raw_scale.csv"), index=False)
 
-    sigma_draws = _stack_chain_draws(result, "Psi")
+    # Sigma
+    sigma_draws = _stack_chain_draws(result, "Psi")  # (C, M, J-1, J-1)
     sigma_rows = []
     for a in range(K):
         for b in range(a, K):
@@ -353,6 +365,7 @@ def save_full_data_inference_tables(result, X, feature_names, j, g_dist, output_
     alpha_df = pd.DataFrame()
     asymmetric_df = pd.DataFrame()
 
+    # alpha and standardized asymmetry summaries for SMNP
     if result.get("samples_list") and "delta" in result["samples_list"][0]:
         alpha_draws = _stack_chain_draws(result, "delta")
         alpha_rows = []
@@ -391,6 +404,7 @@ def save_full_data_inference_tables(result, X, feature_names, j, g_dist, output_
 
 def run_full_data_inference_real(data_path, g_dists="(halfnormal, )", output_dir="results_real_data", n_samples=20000,
                                  burn_in=10000, n_chains=4, thin=1, n_cores=None, fit_mnp=True, save_draws=True):
+    """Fit the models to all the observations for the real-data posterior inference."""
     print("\n" + "=" * 80)
     print("FULL REAL-DATA INFERENCE")
     print("=" * 80)
@@ -459,7 +473,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-path", required=True, help="tab-separated cohort file")
     ap.add_argument("--g-dist", choices=["halfnormal", "exponential", "both"],
-                    default="halfnormal", help=("SMNP mixing dists. With 'both', each prediction split fits MNP "
+                    default="halfnormal", help=("SMNP mixing law(s). With 'both', each prediction split fits MNP "
                                                 "once, SMNP-halfnormal once, and SMNP-exponential once."))
     ap.add_argument("--out-dir", default="results_real_data")
     ap.add_argument("--test-size", type=float, default=0.4)
@@ -467,17 +481,28 @@ def main():
     ap.add_argument("--burn-in", type=int, default=10000)
     ap.add_argument("--n-chains", type=int, default=4)
     ap.add_argument("--thin", type=int, default=1)
-    ap.add_argument("--n-cores", type=int, default=None, help="Number of worker processes")
+    ap.add_argument("--n-cores", type=int, default=None,
+                    help="Number of worker processes passed to run_smnp_with_diagnostics.")
     ap.add_argument("--n-reps", type=int, default=1, help="Number of independent stratified train/test splits.")
-    ap.add_argument("--base-seed", type=int, default=1000,help="Base seed for each repetition.")
-    ap.add_argument("--no-resume", action="store_true", help="Refit prediction repetitions")
-    ap.add_argument("--save-prediction-draws", action="store_true", help="Save chain draw files")
-    ap.add_argument("--save-g", action="store_true", help="save per-observation g draws.")
-    ap.add_argument("--cell-index", type=int, default=None, help="slurm array")
-    ap.add_argument("--aggregate-only", action="store_true", help="Aggregate")
-    ap.add_argument("--inference-only", action="store_true", help="Fit the full dataset for posterior inference.")
-    ap.add_argument("--with-inference", action="store_true", help="run the full-data posterior inference fits.")
-    ap.add_argument("--smnp-only-inference", action="store_true", help="Skip MNP during full-data inference")
+    ap.add_argument("--base-seed", type=int, default=1000,
+                    help="Base seed used to generate the split seed for each repetition.")
+    ap.add_argument("--no-resume", action="store_true",
+                    help="Refit prediction repetitions even when replicate_metrics.csv exists.")
+    ap.add_argument("--save-prediction-draws", action="store_true",
+                    help="Save chain draw files for repeated prediction fits.")
+    ap.add_argument("--save-g", action="store_true",
+                    help="Also save per-observation g draws when prediction draws are saved.")
+    ap.add_argument("--cell-index", type=int, default=None,
+                    help="SLURM ARRAY MODE: one cell is one repetition index in 0,...,--n-reps-1."
+                         "With --g-dist both the cell performs three fits (MNP once + two SMNP fits), avoiding duplicate MNP fits.")
+    ap.add_argument("--aggregate-only", action="store_true",
+                    help="Aggregate already completed prediction repetitions; no fitting.")
+    ap.add_argument("--inference-only", action="store_true",
+                    help="Fit the full dataset for posterior inference; no train/test study.")
+    ap.add_argument("--with-inference", action="store_true",
+                    help="After serial prediction analysis, also run the full-data posterior inference fits.")
+    ap.add_argument("--smnp-only-inference", action="store_true",
+                    help="WDuring full-data inference, skip MNP. Useful if the full-data MNP has already been fitted")
     args = ap.parse_args()
 
     if args.n_reps < 1:
@@ -516,7 +541,7 @@ def main():
             raise SystemExit(f"--cell-index {args.cell_index} out of range 0..{len(cells) - 1}")
         rep_index = args.cell_index
         print(f"[cell {args.cell_index}] repetition {rep_index}/{args.n_reps - 1}")
-        print(f"[cell {args.cell_index}] output - {pred_root}")
+        print(f"[cell {args.cell_index}] output -> {pred_root}")
 
         run_real_data_one_rep(
             data_path=args.data_path, rep_index=rep_index, g_dists=g_dists, output_dir=pred_root,
@@ -552,7 +577,7 @@ def main():
             thin=args.thin,
             n_cores=args.n_cores,
             fit_mnp=not args.smnp_only_inference,
-            save_draws=True,
+            save_draws=True
         )
 
 

@@ -52,7 +52,7 @@ def omega_from_draws(delta, psi, g_dist):
 def lambda_from_draws(delta, psi, g_dist):
     delta, psi = _as_draws(delta, psi)
     _, v_G, _ = mixing_constants(g_dist)
-    omega_jj = np.einsum("cmjj-cmj", omega_from_draws(delta, psi, g_dist))
+    omega_jj = np.einsum("cmjj->cmj", omega_from_draws(delta, psi, g_dist))
     return np.sqrt(v_G) * delta / np.sqrt(omega_jj)
 
 
@@ -64,7 +64,7 @@ def gamma1_from_draws(delta, psi, g_dist):
 def lambda_star_sq(delta, psi, g_dist):
     delta, psi = _as_draws(delta, psi)
     _, v_G, _ = mixing_constants(g_dist)
-    t = v_G * np.einsum("cmj,cmjk,cmk-cm", delta, np.linalg.inv(psi), delta)
+    t = v_G * np.einsum("cmj,cmjk,cmk->cm", delta, np.linalg.inv(psi), delta)
     return t / (1.0 + t)
 
 
@@ -75,8 +75,7 @@ def identified_set_slack(delta, psi, g_dist):
 
 def _q(x, lo=2.5, hi=97.5):
     a = np.asarray(x, dtype=float).reshape(-1)
-    return (float(np.mean(a)), float(np.median(a)),
-            float(np.percentile(a, lo)), float(np.percentile(a, hi)))
+    return (float(np.mean(a)), float(np.median(a)), float(np.percentile(a, lo)), float(np.percentile(a, hi)))
 
 
 def derived_summary(delta, psi, g_dist, true_delta=None):
@@ -118,14 +117,12 @@ def derived_summary(delta, psi, g_dist, true_delta=None):
         out[f"P_delta_positive_{p}"] = float((delta[:, :, j] > 0).mean())
         s = np.sign(delta[:, :, j])
         s[s == 0] = 1.0
-        out[f"sign_flips_per_1k_{p}"] = float(
-            np.mean(np.abs(np.diff(s, axis=-1)) > 0) * 1000.0)
+        out[f"sign_flips_per_1k_{p}"] = float(np.mean(np.abs(np.diff(s, axis=-1)) > 0) * 1000.0)
 
         if true_delta is not None:
             t = abs(float(np.asarray(true_delta).reshape(-1)[j]))
             out[f"true_abs_delta_{p}"] = t
-            out[f"abs_delta_covers_{p}"] = bool(
-                out[f"abs_delta_{p}_q025"] <= t <= out[f"abs_delta_{p}_q975"])
+            out[f"abs_delta_covers_{p}"] = bool(out[f"abs_delta_{p}_q025"] <= t <= out[f"abs_delta_{p}_q975"])
 
     for a in range(K):
         for b in range(a + 1, K):

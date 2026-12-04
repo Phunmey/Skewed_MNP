@@ -128,8 +128,7 @@ def summarize(draws, truth, names, block, meta):
 
 
 def beta_names():
-    return [f'beta_alt{a}_{"intercept" if k == 0 else f"x{k}"}'
-            for a in range(2, j + 1) for k in range(p)]
+    return [f'beta_alt{a}_{"intercept" if k == 0 else f"x{k}"}' for a in range(2, j + 1) for k in range(p)]
 
 
 def psi_free(psi_draws, P0):

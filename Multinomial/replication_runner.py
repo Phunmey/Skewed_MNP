@@ -131,28 +131,32 @@ def run_one_replicate(r, run_dir, seed, N, j, p, beta_true, delta_true, gamma_tr
                                                      beta_true=beta_true, delta_true=delta_true, true_params=tp_smnp,
                                                      experiment_name="smnp_on_smnp", is_simulated_data=True,
                                                      output_dir=results_dir, include_skewness=True, g_dist=g_dist,
-                                                     constrain_skewness=constrain_skewness, **run_kwargs)
+                                                     constrain_skewness=constrain_skewness, prediction_seed=seed,
+                                                     **run_kwargs)
     _save_full_result(results_dir, "smnp_on_smnp", fits['smnp_on_smnp'], save_g=save_g, save_draws=save_draws)
 
     fits['mnp_on_smnp'] = run_smnp_with_diagnostics(xtrain_smnp, ytrain_smnp, xtest_smnp, ytest_smnp, j, p,
                                                     beta_true=beta_true, delta_true=None, true_params=tp_smnp,
                                                     experiment_name="mnp_on_smnp", is_simulated_data=True,
                                                     output_dir=results_dir, include_skewness=False, g_dist=g_dist,
-                                                    constrain_skewness=constrain_skewness, **run_kwargs)
+                                                    constrain_skewness=constrain_skewness, prediction_seed=seed,
+                                                    **run_kwargs)
     _save_full_result(results_dir, "mnp_on_smnp", fits['mnp_on_smnp'], save_g=save_g, save_draws=save_draws)
 
     fits['smnp_on_mnp'] = run_smnp_with_diagnostics(xtrain_mnp, ytrain_mnp, xtest_mnp, ytest_mnp, j, p,
                                                     beta_true=beta_true, delta_true=delta_zero, true_params=tp_mnp,
                                                     experiment_name="smnp_on_mnp", is_simulated_data=True,
                                                     output_dir=results_dir, include_skewness=True, g_dist=g_dist,
-                                                    constrain_skewness=constrain_skewness, **run_kwargs)
+                                                    constrain_skewness=constrain_skewness, prediction_seed=seed,
+                                                    **run_kwargs)
     _save_full_result(results_dir, "smnp_on_mnp", fits['smnp_on_mnp'], save_g=save_g, save_draws=save_draws)
 
     fits['mnp_on_mnp'] = run_smnp_with_diagnostics(xtrain_mnp, ytrain_mnp, xtest_mnp, ytest_mnp, j, p,
                                                    beta_true=beta_true, delta_true=None, true_params=tp_mnp,
                                                    experiment_name="mnp_on_mnp", is_simulated_data=True,
                                                    output_dir=results_dir, include_skewness=False, g_dist=g_dist,
-                                                   constrain_skewness=constrain_skewness, **run_kwargs)
+                                                   constrain_skewness=constrain_skewness, prediction_seed=seed,
+                                                   **run_kwargs)
     _save_full_result(results_dir, "mnp_on_mnp", fits['mnp_on_mnp'], save_g=save_g, save_draws=save_draws)
 
     cell_id = {'N': N, 'g_dist': g_dist, 'constrain_skewness': constrain_skewness}
